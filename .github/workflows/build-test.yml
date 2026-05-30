@@ -1,0 +1,41 @@
+name: Build Test
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  build-test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - os: windows
+            runner: windows-latest
+          - os: macos
+            runner: macos-latest
+          - os: linux
+            runner: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Build
+        run: go build -o resxlocalizer-test ./cmd/resxlocalizer/
+
+      - name: Unit tests
+        run: go test -count=1 ./...
+
+      - name: Test compiled binary
+        shell: pwsh
+        run: ./tests/smoke.ps1 -Binary ./resxlocalizer-test

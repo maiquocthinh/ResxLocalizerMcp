@@ -35,6 +35,11 @@ type toolCallParams struct {
 
 func buildBinary(t *testing.T) string {
 	t.Helper()
+	if path := os.Getenv("RESXLOCALIZER_BINARY"); path != "" {
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
 	dir := t.TempDir()
 	out := filepath.Join(dir, "resxlocalizer.exe")
 	cmd := exec.Command("go", "build", "-o", out, "../cmd/resxlocalizer/")

@@ -1,0 +1,85 @@
+name: Build and Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build for ${{ matrix.os }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - os: windows-amd64
+            goos: windows
+            goarch: amd64
+            output: resxlocalizer-windows-amd64.exe
+          - os: windows-arm64
+            goos: windows
+            goarch: arm64
+            output: resxlocalizer-windows-arm64.exe
+          - os: linux-amd64
+            goos: linux
+            goarch: amd64
+            output: resxlocalizer-linux-amd64
+          - os: macos-arm64
+            goos: darwin
+            goarch: arm64
+            output: resxlocalizer-darwin-arm64
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: go build -o dist/${{ matrix.output }} ./cmd/resxlocalizer/
+
+      - name: Test
+        run: go test -count=1 ./...
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.output }}
+          path: dist/${{ matrix.output }}
+
+  release:
+    name: Upload Release Assets
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Display structure
+        run: ls -R dist
+
+      - name: Upload Release Assets
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            dist/resxlocalizer-windows-amd64.exe/resxlocalizer-windows-amd64.exe
+            dist/resxlocalizer-windows-arm64.exe/resxlocalizer-windows-arm64.exe
+            dist/resxlocalizer-linux-amd64/resxlocalizer-linux-amd64
+            dist/resxlocalizer-darwin-arm64/resxlocalizer-darwin-arm64
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
