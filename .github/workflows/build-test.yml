@@ -16,10 +16,13 @@ jobs:
         include:
           - os: windows
             runner: windows-latest
+            bin: resxlocalizer-test.exe
           - os: macos
             runner: macos-latest
+            bin: resxlocalizer-test
           - os: linux
             runner: ubuntu-latest
+            bin: resxlocalizer-test
 
     steps:
       - name: Checkout code
@@ -31,11 +34,11 @@ jobs:
           go-version: stable
 
       - name: Build
-        run: go build -o resxlocalizer-test ./cmd/resxlocalizer/
+        run: go build -o ${{ matrix.bin }} ./cmd/resxlocalizer/
 
       - name: Unit tests
         run: go test -count=1 ./...
 
       - name: Test compiled binary
         shell: pwsh
-        run: ./tests/smoke.ps1 -Binary ./resxlocalizer-test
+        run: ./tests/smoke.ps1 -Binary ./${{ matrix.bin }}

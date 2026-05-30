@@ -6,7 +6,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Workspace = Join-Path $env:TEMP "resxlocalizer-smoke-$(Get-Random)"
+$tmp = if ($env:TEMP) { $env:TEMP } elseif ($env:TMPDIR) { $env:TMPDIR } else { "/tmp" }
+$Workspace = Join-Path $tmp "resxlocalizer-smoke-$(Get-Random)"
 New-Item -ItemType Directory -Path $Workspace -Force | Out-Null
 $cleanup = { Remove-Item -Recurse -LiteralPath $Workspace -ErrorAction SilentlyContinue }
 Register-EngineEvent -SourceIdentifier PowerShell.Exiting -Action $cleanup | Out-Null
