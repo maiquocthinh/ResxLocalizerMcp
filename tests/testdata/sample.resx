@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="AppTitle" xml:space="preserve">
+    <value>My Application</value>
+    <comment>Main window title</comment>
+  </data>
+  <data name="Greeting" xml:space="preserve">
+    <value>Hello, {0}!</value>
+  </data>
+  <data name="Farewell" xml:space="preserve">
+    <value>Goodbye</value>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Are you sure you want to delete {0}?</value>
+    <comment>Delete confirmation dialog</comment>
+  </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>&amp;File</value>
+  </data>
+</root>
